@@ -15,7 +15,7 @@ Open `index.html` in a browser, or serve this directory with any static HTTP ser
 1. Open **Settings → Pages** in this repository.
 2. Under **Build and deployment**, select **Deploy from a branch**.
 3. Choose branch **main** and folder **/(root)**, then save.
-4. The site will be published at https://mr-codelander.github.io/WitchOne-Website/ after GitHub finishes deployment.
+4. The site will be published at https://the-mrwar.github.io/WitchOneClient/ after GitHub finishes deployment.
 
 ## Planned development
 
