@@ -1,3 +1,35 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCo6l7iRfXdO2YT2BN7cbE24TIjWDrJ5Qg",
+  authDomain: "witchone-client.firebaseapp.com",
+  projectId: "witchone-client",
+  storageBucket: "witchone-client.firebasestorage.app",
+  messagingSenderId: "851043084193",
+  appId: "1:851043084193:web:c0aea493b760a125dbcde0",
+  measurementId: "G-BRL47ER4F3"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector(".nav-links");
 if (menuButton && navigation) {
@@ -13,3 +45,165 @@ if (menuButton && navigation) {
 }
 const year = document.querySelector("#year");
 if (year) year.textContent = new Date().getFullYear();
+
+const dialog = document.querySelector("#authDialog");
+const authForm = document.querySelector("#authForm");
+const title = document.querySelector("#authTitle");
+const subtitle = document.querySelector("#authSubtitle");
+const message = document.querySelector("#authMessage");
+const displayNameField = document.querySelector("#displayNameField");
+const displayNameInput = document.querySelector("#displayNameInput");
+const emailInput = document.querySelector("#emailInput");
+const passwordInput = document.querySelector("#passwordInput");
+const submitButton = document.querySelector("#authSubmitButton");
+const loginTab = document.querySelector("#loginTab");
+const registerTab = document.querySelector("#registerTab");
+const resetButton = document.querySelector("#resetPasswordButton");
+const signedInActions = document.querySelector("#signedInActions");
+const accountOpenButton = document.querySelector("#accountOpenButton");
+const accountActionButton = document.querySelector("#accountActionButton");
+const accountStatusTitle = document.querySelector("#accountStatusTitle");
+const accountStatusText = document.querySelector("#accountStatusText");
+const signedInEmail = document.querySelector("#signedInEmail");
+let authMode = "login";
+let currentUser = null;
+
+function showMessage(text, type = "error") {
+  message.textContent = text;
+  message.className = `auth-message ${type}`;
+}
+function clearMessage() {
+  message.textContent = "";
+  message.className = "auth-message";
+}
+function setMode(mode) {
+  authMode = mode;
+  const registering = mode === "register";
+  title.innerHTML = registering ? "CREATE YOUR<br><em>ACCOUNT.</em>" : "WELCOME<br><em>BACK.</em>";
+  subtitle.textContent = registering ? "Create your WitchOne account with your email." : "Sign in to your WitchOne account.";
+  displayNameField.classList.toggle("hidden", !registering);
+  displayNameInput.required = registering;
+  passwordInput.autocomplete = registering ? "new-password" : "current-password";
+  submitButton.textContent = registering ? "Create account" : "Sign in";
+  loginTab.classList.toggle("active", !registering);
+  registerTab.classList.toggle("active", registering);
+  loginTab.setAttribute("aria-selected", String(!registering));
+  registerTab.setAttribute("aria-selected", String(registering));
+  resetButton.classList.toggle("hidden", registering);
+  clearMessage();
+}
+function openDialog(mode = "login") {
+  if (!dialog) return;
+  if (currentUser) {
+    authForm.classList.add("hidden");
+    document.querySelector(".auth-tabs").classList.add("hidden");
+    resetButton.classList.add("hidden");
+    signedInActions.classList.remove("hidden");
+    title.innerHTML = "YOUR<br><em>ACCOUNT.</em>";
+    subtitle.textContent = "You are signed in to WitchOne.";
+    signedInEmail.textContent = currentUser.email || "";
+    clearMessage();
+  } else {
+    authForm.classList.remove("hidden");
+    document.querySelector(".auth-tabs").classList.remove("hidden");
+    signedInActions.classList.add("hidden");
+    setMode(mode);
+  }
+  if (!dialog.open) dialog.showModal();
+}
+function friendlyError(error) {
+  const known = {
+    "auth/email-already-in-use": "An account with this email already exists.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+    "auth/user-not-found": "No account was found with this email.",
+    "auth/wrong-password": "The email or password is incorrect.",
+    "auth/invalid-credential": "The email or password is incorrect.",
+    "auth/too-many-requests": "Too many attempts. Please wait and try again.",
+    "auth/network-request-failed": "Network error. Check your connection and try again.",
+    "auth/operation-not-allowed": "Email/password sign-in is not enabled in Firebase Authentication yet."
+  };
+  return known[error.code] || "Something went wrong. Please try again.";
+}
+
+accountOpenButton?.addEventListener("click", () => openDialog());
+accountActionButton?.addEventListener("click", () => openDialog());
+document.querySelector("#authCloseButton")?.addEventListener("click", () => dialog.close());
+loginTab?.addEventListener("click", () => setMode("login"));
+registerTab?.addEventListener("click", () => setMode("register"));
+dialog?.addEventListener("click", event => {
+  if (event.target === dialog) dialog.close();
+});
+
+authForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage();
+  submitButton.disabled = true;
+  submitButton.textContent = "Please wait...";
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  try {
+    if (authMode === "register") {
+      const displayName = displayNameInput.value.trim();
+      if (!displayName) throw new Error("Please enter a display name.");
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(credential.user, { displayName });
+      await setDoc(doc(db, "users", credential.user.uid), {
+        displayName,
+        email: credential.user.email,
+        createdAt: serverTimestamp(),
+        cosmetics: []
+      });
+      await sendEmailVerification(credential.user);
+      showMessage("Account created. A verification email has been sent.", "success");
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+      showMessage("Signed in successfully.", "success");
+      window.setTimeout(() => dialog.close(), 700);
+    }
+  } catch (error) {
+    showMessage(error.message && !error.code ? error.message : friendlyError(error));
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = authMode === "register" ? "Create account" : "Sign in";
+  }
+});
+
+resetButton?.addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+  if (!email) {
+    showMessage("Enter your email address first.");
+    emailInput.focus();
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage("If an account exists for this address, a password reset email has been sent.", "success");
+  } catch (error) {
+    showMessage(friendlyError(error));
+  }
+});
+
+document.querySelector("#signOutButton")?.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    dialog.close();
+  } catch (error) {
+    showMessage(friendlyError(error));
+  }
+});
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (user) {
+    accountStatusTitle.textContent = user.displayName || "WitchOne member";
+    accountStatusText.textContent = user.emailVerified ? "Email verified" : "Please verify your email address.";
+    accountActionButton.textContent = "Open my account";
+    accountOpenButton.textContent = "My account ↗";
+  } else {
+    accountStatusTitle.textContent = "Not signed in";
+    accountStatusText.textContent = "Sign in or create an account to get started.";
+    accountActionButton.textContent = "Sign in / Create account";
+    accountOpenButton.textContent = "Sign in ↗";
+  }
+});
