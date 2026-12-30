@@ -19,12 +19,13 @@ Open `index.html` in a browser, or serve this directory with any static HTTP ser
 
 ## Planned development
 
-- Supabase-backed authentication and account profiles.
+- Firebase Authentication with email/password registration, sign-in, email verification and password reset.
+- Firestore user profile documents protected by the included security rules.
 - Secure cosmetic ownership and the starter Witch Hat entitlement.
 - Cosmetic collection and seasonal releases.
 - Client download and release notes integration.
 
-Do not put Supabase service-role keys or other secrets in this public repository or browser code. Account and cosmetic ownership must be enforced by server-side policies (including database Row Level Security).
+The Firebase web configuration in `assets/js/main.js` is a public client configuration, not an admin credential. Never commit Firebase service-account JSON, private keys, or other server credentials. Apply `firestore.rules` in Firebase Console → Firestore Database → Rules before using the account system. The rules restrict each user to their own profile document. Do not trust client-written cosmetic ownership; grant or revoke cosmetics only through a trusted server/admin process.
 
 ## License
 
