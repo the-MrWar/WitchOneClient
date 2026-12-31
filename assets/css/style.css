@@ -92,3 +92,12 @@ h1 em,h2 em{font-style:normal;color:#b43cff;text-shadow:0 0 35px #a000ff77}
 .signed-in-email{color:#d9c8e7;font-size:12px;overflow-wrap:anywhere}
 .hidden{display:none!important}
 @media(max-width:620px){.account-card{grid-template-columns:1fr;padding:32px 8%;gap:25px}.account-status{border-left:0;border-top:1px solid var(--line);padding:24px 0 0}.auth-dialog-inner{padding:30px 24px}.auth-dialog h2{font-size:32px}}
+
+
+/* Google sign-in */
+.auth-divider{display:flex;align-items:center;gap:12px;margin:19px 0;color:#887a92;font-size:9px;letter-spacing:2px}
+.auth-divider::before,.auth-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+.google-auth-button{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 16px;border:1px solid #594365;background:#fff;color:#24202a;font:600 12px Inter,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.google-auth-button:hover{background:#f1eafa;border-color:#b34cff}
+.google-auth-button:disabled{opacity:.65;cursor:wait}
+.google-mark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#4285f4;font:800 17px Arial,sans-serif}
