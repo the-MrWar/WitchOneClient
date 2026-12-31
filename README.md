@@ -9,7 +9,7 @@ https://the-mrwar.github.io/WitchOneClient/
 
 ## Account backend migration
 
-Firebase has been removed from the website source. The account interface is temporarily paused while the new Cloudflare backend is configured.
+The previous hosted authentication integration has been removed from the website source. The account interface is temporarily paused while the new Cloudflare backend is configured.
 
 Planned infrastructure:
 - Cloudflare Workers for the API.
