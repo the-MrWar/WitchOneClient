@@ -69,3 +69,19 @@ h1 em,h2 em{font-style:normal;color:#b43cff;text-shadow:0 0 35px #a000ff77}
 .account-status strong{font:600 21px Cinzel,serif}
 #accountActionButton{cursor:pointer}
 @media(max-width:620px){.account-status{border-left:0;border-top:1px solid var(--line);padding:24px 0 0}}
+
+.auth-dialog{width:min(440px,calc(100% - 28px));border:1px solid #70418a;background:#100a18;color:#f7efff;padding:32px;box-shadow:0 20px 90px #000b}
+.auth-dialog::backdrop{background:#050208d9;backdrop-filter:blur(5px)}
+.auth-dialog h2{font-family:Cinzel,serif;font-size:30px;margin:16px 0 22px}
+.auth-dialog h2 em{color:#c66cff}
+.auth-close{float:right;border:0;background:none;color:#fff;font-size:28px;cursor:pointer}
+#authForm{display:grid;gap:14px}
+#authForm label{display:grid;gap:7px;color:#c9b6d5;font-size:11px}
+#authForm input{width:100%;box-sizing:border-box;padding:12px;background:#09050f;border:1px solid #594365;color:#fff;font:inherit}
+#authForm input:focus{outline:1px solid #c66cff}
+.auth-text-button{margin-top:16px;background:none;border:0;color:#d49aff;cursor:pointer}
+.auth-message{min-height:18px;font-size:11px;color:#a9e6c1}.auth-message.error{color:#ff9b9b}
+#accountDashboard,#signedOutAccount{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+#accountDashboard[hidden],#signedOutAccount[hidden],#nameField[hidden]{display:none}
+.profile-detail{display:grid;gap:6px;padding:12px;border:1px solid #594365;max-width:100%}
+.profile-detail span{font-size:9px;letter-spacing:1px;color:#c79bdd}.profile-detail code{overflow-wrap:anywhere;font-size:10px}
