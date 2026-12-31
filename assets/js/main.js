@@ -7,11 +7,14 @@ import {
   sendPasswordResetEmail,
   signOut,
   onAuthStateChanged,
-  updateProfile
+  updateProfile,
+  GoogleAuthProvider,
+  signInWithPopup
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore,
   doc,
+  getDoc,
   setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -65,6 +68,9 @@ const accountActionButton = document.querySelector("#accountActionButton");
 const accountStatusTitle = document.querySelector("#accountStatusTitle");
 const accountStatusText = document.querySelector("#accountStatusText");
 const signedInEmail = document.querySelector("#signedInEmail");
+const googleSignInButton = document.querySelector("#googleSignInButton");
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setは?;
 let authMode = "login";
 let currentUser = null;
 
@@ -121,10 +127,40 @@ function friendlyError(error) {
     "auth/invalid-credential": "The email or password is incorrect.",
     "auth/too-many-requests": "Too many attempts. Please wait and try again.",
     "auth/network-request-failed": "Network error. Check your connection and try again.",
-    "auth/operation-not-allowed": "Email/password sign-in is not enabled in Firebase Authentication yet."
+    "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Authentication yet.",
+    "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+    "auth/popup-blocked": "The browser blocked the sign-in popup. Allow popups and try again.",
+    "auth/unauthorized-domain": "This website domain is not authorized in Firebase Authentication."
   };
   return known[error.code] || "Something went wrong. Please try again.";
 }
+
+
+googleSignInButton?.addEventListener("click", async () => {
+  clearMessage();
+  googleSignInButton.disabled = true;
+  googleSignInButton.textContent = "Connecting to Google...";
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    const userRef = doc(db, "users", result.user.uid);
+    const userSnapshot = await getDoc(userRef);
+    if (!userSnapshot.exists()) {
+      await setDoc(userRef, {
+        displayName: result.user.displayName || "WitchOne member",
+        email: result.user.email,
+        createdAt: serverTimestamp(),
+        cosmetics: []
+      });
+    }
+    showMessage("Signed in with Google successfully.", "success");
+    window.setTimeout(() => dialog.close(), 700);
+  } catch (error) {
+    showMessage(friendlyError(error));
+  } finally {
+    googleSignInButton.disabled = false;
+    googleSignInButton.innerHTML = '<span class="google-mark" aria-hidden="true">G</span> Continue with Google';
+  }
+});
 
 accountOpenButton?.addEventListener("click", () => openDialog());
 accountActionButton?.addEventListener("click", () => openDialog());
