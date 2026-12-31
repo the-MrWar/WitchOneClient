@@ -220,10 +220,22 @@
           <p class="muted">Create your WitchOne account to manage your profile and, as cosmetics become available, your collection.</p>
         </div>
         <div class="account-status" id="accountStatus" aria-live="polite">
-          <span class="account-status-label">ACCOUNT STATUS</span>
-          <strong id="accountStatusTitle">Not signed in</strong>
-          <span class="muted small" id="accountStatusText">Sign in or create an account to get started.</span>
-          <button class="button button-primary" id="accountActionButton" type="button">Sign in / Create account</button>
+          <div id="signedOutPanel">
+            <span class="account-status-label">ACCOUNT STATUS</span>
+            <strong id="accountStatusTitle">Not signed in</strong>
+            <span class="muted small" id="accountStatusText">Sign in or create an account to get started.</span>
+            <button class="button button-primary" id="accountActionButton" type="button">Sign in / Create account</button>
+          </div>
+          <div class="profile-dashboard hidden" id="profileDashboard">
+            <div class="profile-heading">
+              <img id="profileAvatar" class="profile-avatar" alt="Profile picture">
+              <div><span class="account-status-label">SIGNED IN AS</span><strong id="profileName">WitchOne member</strong><span class="muted small" id="profileEmail"></span></div>
+            </div>
+            <div class="profile-detail"><span>ACCOUNT ID</span><code id="profileUid"></code></div>
+            <div class="collection-heading"><span class="account-status-label">YOUR COSMETICS</span><span class="collection-count" id="cosmeticCount">0 ITEMS</span></div>
+            <div class="cosmetic-empty" id="cosmeticList">Your collection is empty for now. New WitchOne cosmetics will appear here when granted.</div>
+            <button class="button button-ghost profile-signout" id="dashboardSignOutButton" type="button">Sign out</button>
+          </div>
         </div>
       </div>
     </section>
