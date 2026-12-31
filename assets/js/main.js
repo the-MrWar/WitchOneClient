@@ -9,7 +9,9 @@ import {
   onAuthStateChanged,
   updateProfile,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore,
@@ -136,22 +138,42 @@ function friendlyError(error) {
 }
 
 
+async function saveGoogleProfile(user) {
+  const userRef = doc(db, "users", user.uid);
+  const userSnapshot = await getDoc(userRef);
+  if (!userSnapshot.exists()) {
+    await setDoc(userRef, {
+      displayName: user.displayName || "WitchOne member",
+      email: user.email,
+      createdAt: serverTimestamp(),
+      cosmetics: []
+    });
+  }
+}
+
+getRedirectResult(auth).then(async result => {
+  if (result?.user) {
+    await saveGoogleProfile(result.user);
+    openDialog();
+    showMessage("Signed in with Google successfully.", "success");
+  }
+}).catch(error => {
+  openDialog();
+  showMessage(friendlyError(error));
+});
+
 googleSignInButton?.addEventListener("click", async () => {
   clearMessage();
   googleSignInButton.disabled = true;
-  googleSignInButton.textContent = "Connecting to Google...";
+  googleSignInButton.textContent = "Opening Google...";
   try {
-    const result = await signInWithPopup(auth, googleProvider);
-    const userRef = doc(db, "users", result.user.uid);
-    const userSnapshot = await getDoc(userRef);
-    if (!userSnapshot.exists()) {
-      await setDoc(userRef, {
-        displayName: result.user.displayName || "WitchOne member",
-        email: result.user.email,
-        createdAt: serverTimestamp(),
-        cosmetics: []
-      });
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (isMobile) {
+      await signInWithRedirect(auth, googleProvider);
+      return;
     }
+    const result = await signInWithPopup(auth, googleProvider);
+    await saveGoogleProfile(result.user);
     showMessage("Signed in with Google successfully.", "success");
     window.setTimeout(() => dialog.close(), 700);
   } catch (error) {
