@@ -70,6 +70,15 @@ const accountActionButton = document.querySelector("#accountActionButton");
 const accountStatusTitle = document.querySelector("#accountStatusTitle");
 const accountStatusText = document.querySelector("#accountStatusText");
 const signedInEmail = document.querySelector("#signedInEmail");
+const signedOutPanel = document.querySelector("#signedOutPanel");
+const profileDashboard = document.querySelector("#profileDashboard");
+const profileAvatar = document.querySelector("#profileAvatar");
+const profileName = document.querySelector("#profileName");
+const profileEmail = document.querySelector("#profileEmail");
+const profileUid = document.querySelector("#profileUid");
+const cosmeticCount = document.querySelector("#cosmeticCount");
+const cosmeticList = document.querySelector("#cosmeticList");
+const dashboardSignOutButton = document.querySelector("#dashboardSignOutButton");
 const googleSignInButton = document.querySelector("#googleSignInButton");
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -251,17 +260,59 @@ document.querySelector("#signOutButton")?.addEventListener("click", async () => 
   }
 });
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   currentUser = user;
   if (user) {
-    accountStatusTitle.textContent = user.displayName || "WitchOne member";
+    const name = user.displayName || "WitchOne member";
+    accountStatusTitle.textContent = name;
     accountStatusText.textContent = user.emailVerified ? "Email verified" : "Please verify your email address.";
     accountActionButton.textContent = "Open my account";
     accountOpenButton.textContent = "My account ↗";
+    signedOutPanel.classList.add("hidden");
+    profileDashboard.classList.remove("hidden");
+    profileName.textContent = name;
+    profileEmail.textContent = user.email || "";
+    profileUid.textContent = user.uid;
+    if (user.photoURL) {
+      profileAvatar.src = user.photoURL;
+      profileAvatar.classList.remove("avatar-fallback");
+    } else {
+      profileAvatar.removeAttribute("src");
+      profileAvatar.classList.add("avatar-fallback");
+    }
+    try {
+      const snapshot = await getDoc(doc(db, "users", user.uid));
+      const profile = snapshot.exists() ? snapshot.data() : {};
+      const cosmetics = Array.isArray(profile.cosmetics) ? profile.cosmetics : [];
+      cosmeticCount.textContent = `${cosmetics.length} ITEMS`;
+      cosmeticList.replaceChildren();
+      if (cosmetics.length) {
+        cosmetics.forEach(item => {
+          const chip = document.createElement("span");
+          chip.className = "cosmetic-chip";
+          chip.textContent = typeof item === "string" ? item : (item?.name || "WitchOne cosmetic");
+          cosmeticList.append(chip);
+        });
+      } else {
+        cosmeticList.textContent = "Your collection is empty for now. New WitchOne cosmetics will appear here when granted.";
+      }
+    } catch (error) {
+      cosmeticCount.textContent = "UNAVAILABLE";
+      cosmeticList.textContent = "Your profile loaded, but the collection could not be read. Check Firestore security rules.";
+    }
   } else {
     accountStatusTitle.textContent = "Not signed in";
     accountStatusText.textContent = "Sign in or create an account to get started.";
     accountActionButton.textContent = "Sign in / Create account";
     accountOpenButton.textContent = "Sign in ↗";
+    signedOutPanel.classList.remove("hidden");
+    profileDashboard.classList.add("hidden");
+  }
+});
+dashboardSignOutButton?.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    accountStatusText.textContent = friendlyError(error);
   }
 });
