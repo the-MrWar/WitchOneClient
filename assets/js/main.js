@@ -17,13 +17,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCo6l7iRfXdO2YT2BN7cbE24TIjWDrJ5Qg",
-  authDomain: "witchone-client.firebaseapp.com",
-  projectId: "witchone-client",
-  storageBucket: "witchone-client.firebasestorage.app",
-  messagingSenderId: "851043084193",
-  appId: "1:851043084193:web:c0aea493b760a125dbcde0",
-  measurementId: "G-BRL47ER4F3"
+  apiKey: "AIzaSyBzf81qTXbmRKlJrPZdjGa_CSRQmL49Has",
+  authDomain: "witchoneclient.firebaseapp.com",
+  projectId: "witchoneclient",
+  storageBucket: "witchoneclient.firebasestorage.app",
+  messagingSenderId: "279782110199",
+  appId: "1:279782110199:web:135b494cfd916e84c2f4f2",
+  measurementId: "G-Q2TBPL58T4"
 };
 
 const app = initializeApp(firebaseConfig);
