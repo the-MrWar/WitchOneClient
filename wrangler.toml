@@ -1,0 +1,8 @@
+name = "witchone-api"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "witchone-db"
+database_id = "REPLACE_WITH_DATABASE_ID"
