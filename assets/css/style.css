@@ -85,3 +85,11 @@ h1 em,h2 em{font-style:normal;color:#b43cff;text-shadow:0 0 35px #a000ff77}
 #accountDashboard[hidden],#signedOutAccount[hidden],#nameField[hidden]{display:none}
 .profile-detail{display:grid;gap:6px;padding:12px;border:1px solid #594365;max-width:100%}
 .profile-detail span{font-size:9px;letter-spacing:1px;color:#c79bdd}.profile-detail code{overflow-wrap:anywhere;font-size:10px}
+
+
+/* Google authentication */
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:rgba(255,255,255,.45);font-size:11px;letter-spacing:2px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:rgba(255,255,255,.14)}
+.google-signin-button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid rgba(255,255,255,.2);border-radius:5px;background:#fff;color:#242424;font:600 14px Inter,Arial,sans-serif;cursor:pointer;transition:background .2s,transform .2s}
+.google-signin-button:hover{background:#eee;transform:translateY(-1px)}
+.google-g{font-family:Arial,sans-serif;font-size:21px;font-weight:800;color:#4285f4}
