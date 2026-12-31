@@ -70,7 +70,7 @@ const accountStatusText = document.querySelector("#accountStatusText");
 const signedInEmail = document.querySelector("#signedInEmail");
 const googleSignInButton = document.querySelector("#googleSignInButton");
 const googleProvider = new GoogleAuthProvider();
-googleProvider.setは?;
+googleProvider.setCustomParameters({ prompt: "select_account" });
 let authMode = "login";
 let currentUser = null;
 
